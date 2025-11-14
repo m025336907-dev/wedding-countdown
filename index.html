@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ספירת לאחור לחתונה של שיעלה ופ'ייגי</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#0f1723;
+      --bg2:#0b1020;
+      --accent:#ff4da6;
+      --accent2:#6ef0ff;
+      --glass: rgba(255,255,255,0.06);
+      --neon: 0 0 24px rgba(255,77,166,0.15), 0 0 64px rgba(110,240,255,0.06);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;font-family:'Montserrat',system-ui,Segoe UI,Roboto,sans-serif;background: radial-gradient(1200px 600px at 10% 20%, rgba(111,41,255,0.08), transparent), radial-gradient(900px 400px at 90% 80%, rgba(255,77,166,0.06), transparent), linear-gradient(180deg,var(--bg1),var(--bg2));
+      color:#fff;overflow:hidden;
+      -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility
+    }
+
+    /* Canvas full screen for particles */
+    #particle-canvas{position:fixed;inset:0;z-index:0}
+
+    .wrap{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px}
+
+    .card{
+      width:min(1100px,96%);
+      background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      border-radius:28px;padding:28px;box-shadow:var(--neon);backdrop-filter: blur(6px);border:1px solid rgba(255,255,255,0.04);
+      display:grid;grid-template-columns: 1fr 420px;gap:24px;align-items:center;overflow:hidden;position:relative
+    }
+
+    /* animated gradient header */
+    .hero{
+      display:flex;flex-direction:column;gap:16px;padding:18px
+    }
+    h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:0.02em;font-weight:900;line-height:1}
+    p.lead{margin:0;opacity:0.85}
+
+    .countdown{
+      display:flex;gap:12px;margin-top:18px;flex-wrap:wrap
+    }
+    .unit{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      padding:18px;border-radius:12px;min-width:110px;text-align:center;border:1px solid rgba(255,255,255,0.04);
+      transform-origin:center;animation:float 4s ease-in-out infinite;box-shadow:0 8px 30px rgba(2,6,23,0.6);
+    }
+    .unit:nth-child(1){animation-delay:0s}
+    .unit:nth-child(2){animation-delay:0.2s}
+    .unit:nth-child(3){animation-delay:0.4s}
+    .unit:nth-child(4){animation-delay:0.6s}
+    @keyframes float{0%{transform:translateY(0)}50%{transform:translateY(-10px) scale(1.01)}100%{transform:translateY(0)}}
+    .number{font-size:clamp(24px,3vw,36px);font-weight:800}
+    .label{opacity:0.8;font-weight:500;margin-top:6px;font-size:14px}
+
+    /* right side - visual */
+    .visual{padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px}
+    .ring{width:320px;height:320px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(from 90deg, rgba(110,240,255,0.06), rgba(255,77,166,0.06));box-shadow:inset 0 0 60px rgba(255,255,255,0.02),0 20px 60px rgba(2,6,23,0.6);position:relative;overflow:visible}
+    .ring .pulse{position:absolute;inset:10%;border-radius:50%;filter:blur(24px);mix-blend-mode:screen;opacity:0.9;animation:pulse 2.8s ease-in-out infinite}
+    .ring .center{width:160px;height:160px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,var(--accent),var(--accent2));color:#052;box-shadow:0 8px 40px rgba(255,77,166,0.14);transform:rotate(-6deg);font-weight:900}
+    @keyframes pulse{0%{transform:scale(0.9);opacity:0.7}50%{transform:scale(1.05);opacity:0.95}100%{transform:scale(0.9);opacity:0.7}}
+
+    .marquee{width:100%;overflow:hidden;white-space:nowrap;padding:8px;border-radius:10px;background:linear-gradient(90deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.03)}
+    .marquee p{display:inline-block;padding-right:40px;animation:marq 18s linear infinite}
+    @keyframes marq{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
+
+    /* interactive shapes */
+    .shape{position:absolute;left:-6%;top:-6%;width:280px;height:280px;border-radius:36px;opacity:0.06;transform:rotate(18deg)}
+    .shape2{right:-8%;bottom:-8%;width:420px;height:420px;border-radius:50%;opacity:0.05}
+
+    /* footer controls */
+    .controls{display:flex;gap:8px;align-items:center;margin-top:18px}
+    .btn{background:linear-gradient(90deg,var(--accent),var(--accent2));padding:8px 14px;border-radius:999px;color:#052;font-weight:700;border:none;cursor:pointer;box-shadow:0 10px 30px rgba(110,240,255,0.06);transform:translateZ(0)}
+
+    /* responsive */
+    @media (max-width:900px){
+      .card{grid-template-columns:1fr;}
+      .visual{order:-1}
+    }
+
+    /* tiny UI sparkle */
+    .spark{position:absolute;width:10px;height:10px;border-radius:50%;filter:blur(6px);opacity:0.7}
+  </style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<div class="wrap">
+  <div class="card">
+    <div class="hero">
+      <svg class="shape" viewBox="0 0 600 600" preserveAspectRatio="none"><defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#6f29ff" stop-opacity="0.7"/><stop offset="1" stop-color="#ff4da6" stop-opacity="0.6"/></linearGradient></defs><rect width="600" height="600" fill="url(#g1)"/></svg>
+
+      <h1>ספירת לאחור לחתונה של שיעלה ופ'ייגי</h1>
+      <p class="lead">האתר הזה סופר בדיוק כמה נשאר עד היום הגדול. כהכנה לשמחה הגדולה ביום הגדול בעז"ה</p>
+
+      <div class="countdown" id="countdown">
+        <div class="unit"><div class="number" id="days">0</div><div class="label">ימים</div></div>
+        <div class="unit"><div class="number" id="hours">0</div><div class="label">שעות</div></div>
+        <div class="unit"><div class="number" id="minutes">0</div><div class="label">דקות</div></div>
+        <div class="unit"><div class="number" id="seconds">0</div><div class="label">שניות</div></div>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="toggleConfetti">כבה/הדלק קונפטי</button>
+        <button class="btn" id="shareBtn">העתק קישור/שתף</button>
+      </div>
+
+      <div class="marquee" aria-hidden="true"><p>שמרו את התאריך - כ"ח אדר תשפ"ו • בשעה טובה ומוצלחת •</p></div>
+
+    </div>
+
+    <div class="visual">
+      <div class="ring" id="ring">
+        <div class="pulse" style="background:radial-gradient(circle at 30% 30%, rgba(110,240,255,0.9), transparent 20%), radial-gradient(circle at 70% 70%, rgba(255,77,166,0.8), transparent 20%);"></div>
+        <div class="center" id="centerLabel">17/03/26</div>
+      </div>
+
+      <div style="display:flex;gap:10px;width:100%;align-items:center;justify-content:center">
+        <div style="text-align:center">
+          <div style="font-weight:800;font-size:18px">מחכים! מתכוננים! בשעה טובה בלב שמח!</div>
+          <div style="opacity:0.7">תאריך החתונה בעז"ה: <strong>כ"ח אדר תשפ"ו</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="shape2" style="background:linear-gradient(180deg, rgba(110,240,255,0.06), rgba(255,77,166,0.06));"></div>
+    <div class="spark" style="right:8%;top:6%;background:var(--accent2)"></div>
+    <div class="spark" style="left:12%;bottom:12%;background:var(--accent)"></div>
+  </div>
+</div>
+
+<script>
+// ====== Countdown logic ======
+const target = new Date(2026,2,17,18,0,0); // 17 March 2026 at 18:00 local time (can customize)
+const elDays=document.getElementById('days');
+const elHours=document.getElementById('hours');
+const elMinutes=document.getElementById('minutes');
+const elSeconds=document.getElementById('seconds');
+const centerLabel=document.getElementById('centerLabel');
+
+function updateCountdown(){
+  const now = new Date();
+  let diff = target - now;
+  if(diff<0) diff=0;
+  const s = Math.floor(diff/1000)%60;
+  const m = Math.floor(diff/1000/60)%60;
+  const h = Math.floor(diff/1000/60/60)%24;
+  const d = Math.floor(diff/1000/60/60/24);
+  elDays.textContent = String(d).padStart(2,'0');
+  elHours.textContent = String(h).padStart(2,'0');
+  elMinutes.textContent = String(m).padStart(2,'0');
+  elSeconds.textContent = String(s).padStart(2,'0');
+
+  // cosmetic rotation based on time left
+  const total = Math.max(1,(target - new Date(2025,10,14))); // arbitrary anchor for motion
+  const progress = 1 - Math.min(1, (diff/total));
+  const angle = progress*540 - 180;
+  document.getElementById('ring').style.transform = `rotate(${angle}deg)`;
+  centerLabel.style.transform = `rotate(${-angle/2}deg) scale(${1+Math.sin(Date.now()/800)/40})`;
+}
+updateCountdown();
+setInterval(updateCountdown,1000);
+
+// ====== Interactive particle canvas (confetti-like) ======
+const canvas = document.getElementById('particle-canvas');
+const ctx = canvas.getContext('2d');
+let W=canvas.width=innerWidth; let H=canvas.height=innerHeight;
+window.addEventListener('resize',()=>{W=canvas.width=innerWidth;H=canvas.height=innerHeight});
+
+const confetti = [];
+let confettiOn = true;
+
+function rand(min,max){return Math.random()*(max-min)+min}
+function createPiece(x,y){
+  return {
+    x:x, y:y, vx:rand(-1.5,1.5), vy:rand(-6,-2), size:rand(6,18), rot:rand(0,360), vr:rand(-6,6), color:`hsl(${rand(0,360)},85%,65%)`, ttl:rand(80,160)
+  }
+}
+
+function spawnBurst(x,y,count=28){for(let i=0;i<count;i++)confetti.push(createPiece(x,y));}
+
+// spawn gentle ambient pieces
+for(let i=0;i<60;i++){confetti.push({x:rand(0,W),y:rand(0,H),vx:rand(-0.2,0.2),vy:rand(0.2,1),size:rand(2,6),rot:rand(0,360),vr:rand(-2,2),color:`hsl(${rand(200,320)},80%,70%)`,ttl:rand(400,900)});}
+
+canvas.addEventListener('pointermove', (e)=>{
+  // parallax—move some shapes and spawn tiny sparks
+  const x = e.clientX; const y = e.clientY;
+  spawnBurst(x,y,4);
+});
+
+canvas.addEventListener('click',(e)=>{spawnBurst(e.clientX,e.clientY,40)});
+
+afterFrame = 0;
+function loop(){
+  ctx.clearRect(0,0,W,H);
+  // background shimmer
+  const g = ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'rgba(255,255,255,0.01)');g.addColorStop(1,'rgba(0,0,0,0.02)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+
+  for(let i=confetti.length-1;i>=0;i--){
+    const p=confetti[i];
+    p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.rot += p.vr/6; p.ttl -=1;
+    ctx.save();
+    ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
+    // draw rectangle or circle
+    if(p.size>10){ctx.fillStyle=p.color;ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6)} else {ctx.beginPath();ctx.arc(0,0,p.size/2,0,Math.PI*2);ctx.fillStyle=p.color;ctx.fill()}
+    ctx.restore();
+    if(p.y>H+60||p.x<-60||p.x>W+60||p.ttl<0) confetti.splice(i,1);
+  }
+
+  // subtle floating glows
+  if(Math.random()<0.02 && confettiOn) confetti.push({x:rand(0,W),y:-20,vx:rand(-0.3,0.3),vy:rand(0.2,1.2),size:rand(4,12),rot:rand(0,360),vr:rand(-1,1),color:`hsl(${rand(260,340)},60%,70%)`,ttl:rand(300,700)});
+
+  requestAnimationFrame(loop);
+}
+loop();
+
+// ====== Buttons ======
+document.getElementById('toggleConfetti').addEventListener('click',()=>{confettiOn=!confettiOn;event.target.textContent = confettiOn? 'כבה/הדלק קונפטי' : 'הדלק/כבה קונפטי'; if(confettiOn) for(let i=0;i<40;i++) confetti.push(createPiece(rand(0,W),rand(0,H)))});
+
+document.getElementById('shareBtn').addEventListener('click', async ()=>{
+  const url = location.href;
+  try{
+    await navigator.clipboard.writeText(url);
+    alert('הקישור הועתק - שתף, שכולם יהנו!');
+  }catch(e){ prompt('העתק את הקישור ידנית:',url); }
+});
+
+// ====== fun: move elements on scroll/mouse for more motion ======
+const card = document.querySelector('.card');
+window.addEventListener('mousemove',(e)=>{
+  const cx = innerWidth/2, cy=innerHeight/2;
+  const dx = (e.clientX - cx)/cx; const dy = (e.clientY - cy)/cy;
+  card.style.transform = `translate(${dx*8}px, ${dy*6}px) rotate(${dx*2}deg)`;
+  document.querySelectorAll('.unit').forEach((u,i)=>{u.style.transform = `translateY(${Math.sin((dx+dy)*(i+1))*6}px) scale(${1+Math.abs(dy)/60})`});
+});
+
+// If countdown finished
+function finishCheck(){ if(new Date()>=target){document.querySelector('.hero h1').textContent='היום הגדול הגיע! במזל טוב!'; spawnBurst(W/2,H/2,220); clearInterval(finishInterval);} }
+const finishInterval = setInterval(finishCheck,1000);
+
+// small accessibility: announce remaining time every hour (optional)
+// END
+</script>
+</body>
+</html>
